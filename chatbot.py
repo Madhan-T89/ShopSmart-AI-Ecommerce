@@ -1,58 +1,79 @@
 import os
-import chromadb
+import sqlite3
 from dotenv import load_dotenv
-from sentence_transformers import SentenceTransformer
 from google import genai
 
-# Load API key
 load_dotenv()
 
 api_key = os.getenv("GEMINI_API_KEY")
 
-# Connect to Gemini
-gemini_client = genai.Client(api_key=api_key)
-
-# Load embedding model
-model = SentenceTransformer("all-MiniLM-L6-v2")
-
-# Connect to ChromaDB
-client = chromadb.PersistentClient(path="./chroma_db")
-collection = client.get_collection(name="products")
+gemini_client = genai.Client(api_key=api_key) if api_key else None
 
 
-# Retrieve relevant products
 def retrieve_products(question):
 
-    question_embedding = model.encode(question).tolist()
+    connection = sqlite3.connect("products.db")
+    connection.row_factory = sqlite3.Row
 
-    results = collection.query(
-        query_embeddings=[question_embedding],
-        n_results=3
-    )
+    try:
+        products = connection.execute(
+            "SELECT * FROM products"
+        ).fetchall()
 
-    return results["documents"][0]
+        keywords = question.lower().split()
+
+        matched_products = []
+
+        for product in products:
+            product_text = " ".join(
+                str(value) for value in dict(product).values()
+            ).lower()
+
+            score = sum(
+                1 for word in keywords
+                if len(word) > 2 and word in product_text
+            )
+
+            if score > 0:
+                matched_products.append((score, dict(product)))
+
+        matched_products.sort(
+            key=lambda item: item[0],
+            reverse=True
+        )
+
+        return [
+            product for score, product in matched_products[:3]
+        ]
+
+    finally:
+        connection.close()
 
 
-# Generate AI response
 def chatbot_response(question):
+
+    if not gemini_client:
+        return "Chatbot API key is not configured."
 
     products = retrieve_products(question)
 
-    product_context = "\n".join(products)
+    if not products:
+        return "Sorry, I couldn't find a suitable product."
+
+    product_context = "\n".join(
+        str(product) for product in products
+    )
 
     prompt = f"""
     You are an e-commerce shopping assistant.
 
-    Answer the customer using only the following product information.
+    Use only the following product information.
 
-    Product Information:
+    Products:
     {product_context}
 
-    Customer Question:
+    Customer question:
     {question}
-
-    If the information is unavailable, say that you cannot find
-    a suitable product in the current product catalogue.
     """
 
     response = gemini_client.models.generate_content(
@@ -61,21 +82,3 @@ def chatbot_response(question):
     )
 
     return response.text
-
-
-# Run chatbot
-if __name__ == "__main__":
-
-    print("AI E-Commerce Chatbot")
-    print("Type 'exit' to stop.")
-
-    while True:
-
-        question = input("\nYou: ")
-
-        if question.lower() == "exit":
-            break
-
-        answer = chatbot_response(question)
-
-        print("\nChatbot:", answer)
