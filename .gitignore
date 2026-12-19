@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environment
+venv/
+
+# Environment secrets
+.env
+
+# IDE
+.vscode/
+
+# ChromaDB
+chroma_db/

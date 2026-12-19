@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ShopSmart | AI E-Commerce</title>
+
+    <!-- CSS Connection -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+
+        <div class="logo">
+            Shop<span>Smart.</span>
+        </div>
+
+        <nav>
+            <a href="#">Home</a>
+            <a href="#products">Products</a>
+            <a href="#cart">My Cart</a>
+        </nav>
+
+        <button class="cart-button" onclick="scrollToCart()">
+            🛒 Cart
+        </button>
+
+    </header>
+
+
+    <!-- Hero Section -->
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <p class="tagline">SMART SHOPPING EXPERIENCE</p>
+
+            <h1>
+                Discover Products.<br>
+                Shop Smarter.
+            </h1>
+
+            <p>
+                Find the right products with our AI-powered
+                shopping assistant.
+            </p>
+
+            <a href="#products" class="shop-button">
+                Explore Products →
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Search Section -->
+    <section class="search-section">
+
+        <h2>Find What You Need</h2>
+
+        <div class="search-box">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search laptops, headphones, smart watches..."
+            >
+
+            <button onclick="searchProducts()">Search</button>
+
+            <button onclick="loadProducts()">Show All</button>
+
+        </div>
+
+    </section>
+
+
+    <!-- Products Section -->
+    <section class="products-section" id="products">
+
+        <div class="section-heading">
+            <h2>Explore Our Products</h2>
+            <p>Discover products selected for you.</p>
+        </div>
+
+        <div class="products" id="productList">
+            Loading products...
+        </div>
+
+    </section>
+
+
+    <!-- Shopping Cart -->
+    <section class="cart-section" id="cart">
+
+        <h2>🛒 Your Shopping Cart</h2>
+
+        <div id="cartItems">
+            Your cart is empty.
+        </div>
+
+        <h3 id="cartTotal">Total: ₹0</h3>
+
+    </section>
+
+
+    <!-- AI Chat Button -->
+    <button class="chat-toggle" onclick="toggleChat()">
+        💬 AI Assistant
+    </button>
+
+
+    <!-- AI Chat Window -->
+    <div class="chat-window" id="chatWindow">
+
+        <div class="chat-header">
+
+            <span>🤖 Shopping Assistant</span>
+
+            <button onclick="toggleChat()">✕</button>
+
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+
+            <div class="message bot-message">
+                Hello! How can I help you find a product today?
+            </div>
+
+        </div>
+
+        <div class="chat-input">
+
+            <input
+                type="text"
+                id="chatInput"
+                placeholder="Ask me anything..."
+                onkeydown="if(event.key === 'Enter') sendMessage()"
+            >
+
+            <button onclick="sendMessage()">Send</button>
+
+       
